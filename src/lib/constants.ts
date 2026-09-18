@@ -15,7 +15,7 @@ export const SPONSOR_TIERS = [
       {
         name: "Depot",
         href: "https://depot.dev/?utm_source=vicinae&utm_medium=readme",
-        logo: "/images/depot.png",
+        logo: "/images/depot.svg",
       },
     ],
   },
