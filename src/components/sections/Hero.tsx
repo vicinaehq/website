@@ -7,8 +7,35 @@ import { useState, useEffect } from "react";
 
 type Platform = "linux" | "macos" | "windows";
 
-const dmgDownloadUrl =
-  "https://github.com/vicinaehq/vicinae/releases/latest/download/Vicinae.dmg";
+const releaseDownloadBase =
+  "https://github.com/vicinaehq/vicinae/releases/latest/download";
+const dmgDownloadUrl = `${releaseDownloadBase}/Vicinae.dmg`;
+const windowsInstallerUrl = `${releaseDownloadBase}/vicinae-x64-setup.exe`;
+const windowsPortableUrl = `${releaseDownloadBase}/vicinae-x64-portable.zip`;
+
+const heroImages: Record<
+  Platform,
+  { src: string; alt: string; width: number; height: number }
+> = {
+  linux: {
+    src: "/images/hero-screenshot.png",
+    alt: "Vicinae launcher on Linux",
+    width: 1249,
+    height: 784,
+  },
+  macos: {
+    src: "/images/main-macos.png",
+    alt: "Vicinae launcher on macOS",
+    width: 1604,
+    height: 1044,
+  },
+  windows: {
+    src: "/images/main-windows.png",
+    alt: "Vicinae launcher on Windows",
+    width: 1284,
+    height: 837,
+  },
+};
 
 function TuxIcon() {
   return (
@@ -34,18 +61,14 @@ function AppleIcon() {
   );
 }
 
-function PlatformInstall() {
-  const [platform, setPlatform] = useState<Platform>("linux");
+function PlatformInstall({
+  platform,
+  setPlatform,
+}: {
+  platform: Platform;
+  setPlatform: (platform: Platform) => void;
+}) {
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    // navigator is unavailable during SSR, so platform detection has to run
-    // after hydration rather than in the initial state.
-    if (/Mac/i.test(navigator.userAgent)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPlatform("macos");
-    }
-  }, []);
 
   const copy = async () => {
     await navigator.clipboard.writeText(installCommand);
@@ -140,23 +163,40 @@ function PlatformInstall() {
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="rounded-lg border border-sand-700/10 bg-ink-800/50 px-4 py-5 text-center space-y-2.5">
-            <p className="text-sm text-stone-400">
-              Windows support is not available yet.
-            </p>
+          <a
+            href={windowsInstallerUrl}
+            className="group w-full inline-flex items-center justify-center gap-2.5 rounded-lg border border-sand-700/10 bg-ink-800/50 px-4 py-3 text-sm transition-all hover:border-sand-600/20 hover:bg-ink-700/50"
+          >
+            <span className="text-sand-500">
+              <WindowsIcon />
+            </span>
+            <span className="text-stone-300">Download for Windows</span>
+            <span className="text-stone-600 text-xs">.exe</span>
+            <span className="text-stone-600 group-hover:text-sand-500 transition-colors ml-auto">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+            </span>
+          </a>
+          <p className="text-xs text-stone-600 text-center">
             <a
-              href="https://github.com/vicinaehq/vicinae/issues/899"
+              href={windowsPortableUrl}
+              className="hover:text-stone-400 transition-colors"
+            >
+              Portable .zip
+            </a>
+            <span className="mx-2">·</span>
+            <a
+              href="https://github.com/vicinaehq/vicinae/releases/latest"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-sand-400 hover:text-sand-300 transition-colors"
+              className="hover:text-stone-400 transition-colors"
             >
-              Register interest
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7 17 17 7" />
-                <path d="M7 7h10v10" />
-              </svg>
+              All releases
             </a>
-          </div>
+          </p>
         </div>
       )}
     </div>
@@ -164,6 +204,22 @@ function PlatformInstall() {
 }
 
 export function Hero() {
+  const [platform, setPlatform] = useState<Platform>("linux");
+
+  useEffect(() => {
+    // navigator is unavailable during SSR, so platform detection has to run
+    // after hydration rather than in the initial state.
+    const ua = navigator.userAgent;
+    if (/Mac/i.test(ua)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPlatform("macos");
+    } else if (/Win/i.test(ua)) {
+      setPlatform("windows");
+    }
+  }, []);
+
+  const heroImage = heroImages[platform];
+
   return (
     <section className="relative pt-24 pb-12 sm:pt-32 sm:pb-16 overflow-hidden">
       <div className="absolute inset-0 -z-10">
@@ -201,7 +257,7 @@ export function Hero() {
           transition={{ duration: 0.6, delay: 0.16 }}
           className="mt-7"
         >
-          <PlatformInstall />
+          <PlatformInstall platform={platform} setPlatform={setPlatform} />
         </motion.div>
       </div>
 
@@ -211,18 +267,31 @@ export function Hero() {
         transition={{ duration: 0.8, delay: 0.4 }}
         className="mt-10 sm:mt-14 mx-auto max-w-3xl px-4 sm:px-6"
       >
-        <div className="relative aspect-[1249/784]">
+        <div
+          className="relative transition-[aspect-ratio] duration-300"
+          style={{ aspectRatio: `${heroImage.width} / ${heroImage.height}` }}
+        >
           <div className="absolute inset-0 -z-10 scale-110">
             <div className="absolute inset-[10%] bg-sand-400/[0.04] rounded-full blur-[80px]" />
           </div>
-          <Image
-            src="/images/hero-screenshot.png"
-            alt="Vicinae launcher screenshot"
-            fill
-            className="object-contain rounded-xl"
-            priority
-            quality={95}
-          />
+          {(Object.keys(heroImages) as Platform[]).map((id) => {
+            const image = heroImages[id];
+            const active = id === platform;
+            return (
+              <Image
+                key={id}
+                src={image.src}
+                alt={image.alt}
+                fill
+                className={`object-contain rounded-xl transition-opacity duration-300 ${
+                  active ? "opacity-100" : "opacity-0"
+                }`}
+                aria-hidden={!active}
+                priority={id === "linux"}
+                quality={95}
+              />
+            );
+          })}
         </div>
       </motion.div>
     </section>
