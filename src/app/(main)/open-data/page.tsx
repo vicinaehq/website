@@ -11,6 +11,15 @@ export const metadata: Metadata = {
     title: "Open Data - Vicinae",
     description:
       "Public telemetry data from Vicinae users. See adoption trends, platform breakdowns, and usage statistics.",
+    // A nested openGraph block replaces the root one, image included.
+    images: ["/opengraph-image"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Open Data - Vicinae",
+    description:
+      "Public telemetry data from Vicinae users. See adoption trends, platform breakdowns, and usage statistics.",
+    images: ["/opengraph-image"],
   },
 };
 

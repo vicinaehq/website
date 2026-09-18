@@ -16,26 +16,20 @@ function Logo() {
       xmlns="http://www.w3.org/2000/svg"
       className="text-stone-200"
     >
-      <circle
-        cx="100"
-        cy="100"
-        r="80"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="8"
-      />
       <defs>
         <mask id="crescentMask">
-          <rect width="200" height="200" fill="black" />
-          <circle cx="100" cy="100" r="65" fill="white" />
-          <circle cx="150" cy="100" r="60" fill="black" />
+          <rect width="200" height="200" fill="white" />
+          <circle cx="100" cy="100" r="65" fill="black" />
+          <circle cx="150" cy="100" r="60" fill="white" />
         </mask>
       </defs>
       <circle
         cx="100"
         cy="100"
-        r="70"
+        r="80"
         fill="currentColor"
+        stroke="#000000"
+        strokeWidth="4"
         mask="url(#crescentMask)"
       />
     </svg>

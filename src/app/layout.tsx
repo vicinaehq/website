@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vicinae.com"),
   title: "Vicinae - A focused launcher for your desktop",
   description:
     "A focused launcher for your desktop - native, fast, extensible.",

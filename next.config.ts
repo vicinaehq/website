@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+	// OG image routes read these fonts from disk at render time.
+	outputFileTracingIncludes: {
+		"/**/opengraph-image*": ["./src/app/fonts/*.woff"],
+	},
 	images: {
 		remotePatterns: [
 			{

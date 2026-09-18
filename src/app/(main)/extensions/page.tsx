@@ -10,6 +10,15 @@ export const metadata: Metadata = {
     title: "Extensions — Vicinae",
     description:
       "Browse and install community extensions for Vicinae. Extend your launcher with new capabilities.",
+    // A nested openGraph block replaces the root one, image included.
+    images: ["/opengraph-image"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Extensions — Vicinae",
+    description:
+      "Browse and install community extensions for Vicinae. Extend your launcher with new capabilities.",
+    images: ["/opengraph-image"],
   },
 };
 
