@@ -1,0 +1,23 @@
+---
+import OpenData from '../components/OpenData.svelte'
+import { DOCS_URL } from '../lib/constants'
+import Site from '../layouts/Site.astro'
+---
+
+<Site
+	title="Open Data - Vicinae"
+	description="Public telemetry data from Vicinae users. See adoption trends, platform breakdowns, and usage statistics."
+>
+	<main class="mx-auto w-full max-w-[1160px] px-6 pt-14 pb-[72px]">
+		<h1 class="text-[40px]/[1.1] font-semibold tracking-[-0.02em] text-ink">Open data</h1>
+		<p class="mt-2.5 max-w-[640px]">
+			Anonymous, aggregated usage data from Vicinae users.{' '}
+			<a class="link" href={`${DOCS_URL}/telemetry`}>How telemetry works</a>
+		</p>
+		<OpenData client:only="svelte">
+			<p slot="fallback" class="mt-8 flex h-[560px] items-center justify-center text-sm text-muted">
+				Loading…
+			</p>
+		</OpenData>
+	</main>
+</Site>

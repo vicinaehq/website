@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vicinae website
 
-## Getting Started
+The site at [vicinae.com](https://vicinae.com): the landing page, the extension
+store, the open data page and the install script. Built with
+[Astro](https://astro.build) and [Svelte](https://svelte.dev), hosted on
+Cloudflare Workers.
 
-First, run the development server:
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # development server on http://localhost:4321
+npm run preview  # production build, served locally by the Workers runtime
+npm run check    # type check
+npm run lint     # Biome
+npm run deploy   # build and deploy (needs `npx cf auth login` once)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pages
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Path | Source | Rendered |
+| --- | --- | --- |
+| `/` | `src/pages/index.astro` | at build time |
+| `/extensions` | `src/pages/extensions/index.astro` | on request, cached 5 minutes |
+| `/extensions/<author>/<name>` | `src/pages/extensions/[author]/[name].astro` | on request, cached 5 minutes |
+| `/open-data` | `src/pages/open-data.astro`, `src/components/OpenData.svelte` | at build time; the chart loads its data in the browser |
+| `/install`, `/install.sh` | `src/lib/install-script.ts` | on request, cached 1 minute |
+| `/discord`, `/docs` | redirects in `astro.config.mjs` | |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The extension pages read `api.vicinae.com/v1/store/list`, and the chart reads
+`api.vicinae.com/v1/telemetry/analytics`. The install script is the
+`scripts/install.sh` of the latest Vicinae release.
 
-## Learn More
+Screenshots on the landing page are in `public/images`. The ones under
+`frames/` are window captures, 1156×720, saved as WebP.
 
-To learn more about Next.js, take a look at the following resources:
+## Hosting
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`cloudflare.config.ts` names the Worker. The domain is attached to the Worker
+in the Cloudflare dashboard, or with `domains` in that file.

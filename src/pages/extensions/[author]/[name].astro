@@ -1,0 +1,47 @@
+---
+import ExtensionDetail from '../../../components/ExtensionDetail.astro'
+import NotFound from '../../../components/NotFound.astro'
+import { fetchReadme, renderReadme } from '../../../lib/readme'
+import { getExtensions } from '../../../lib/store'
+import Site from '../../../layouts/Site.astro'
+
+// Rendered on request so the page follows the store; Cloudflare keeps each
+// response for five minutes.
+export const prerender = false
+
+const { author, name } = Astro.params
+const extensions = await getExtensions()
+const ext = extensions.find((item) => item.author.handle === author && item.name === name)
+
+if (ext) Astro.cache.set({ maxAge: 300, swr: 3600 })
+else Astro.response.status = 404
+
+const readme = ext ? await renderReadme(await fetchReadme(ext.readmeUrl), ext.sourceUrl) : ''
+---
+
+{
+	ext ? (
+		<Site
+			title={`${ext.title} extension for Vicinae`}
+			description={ext.description}
+			keywords={[
+				'vicinae',
+				'extension',
+				'linux',
+				'launcher',
+				ext.title.toLowerCase(),
+				ext.author.handle,
+				...ext.categories.map((category) => category.name.toLowerCase()),
+			]}
+			current="extensions"
+		>
+			<ExtensionDetail ext={ext} readme={readme} />
+		</Site>
+	) : (
+		<Site title="Extension not found — Vicinae" current="extensions">
+			<NotFound heading="Extension not found">
+				<a class="link" href="/extensions">All extensions</a>
+			</NotFound>
+		</Site>
+	)
+}

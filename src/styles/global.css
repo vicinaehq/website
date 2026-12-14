@@ -1,0 +1,275 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic tokens, shared with the docs: light values here, dark overrides
+   under `.dark` below. */
+@theme static {
+  --color-bg: #faf8f4;
+  --color-surface: #ffffff;
+  --color-ink: #1c1917;
+  --color-body: #44403c;
+  --color-muted: #6b645c;
+  --color-line: #e6e1d8;
+  --color-hover: rgb(28 25 23 / 0.055);
+  --color-accent: #b8944e;
+  --color-accent-ink: #7a6132;
+  --color-string: #3d6b5c;
+
+  /* Charts: seven series colors, told apart by color-blind readers when
+     drawn in this order, then a gray for "Other". */
+  --color-axis: #c9c2b6;
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-series-6: #008a17;
+  --color-series-7: #6a4ce2;
+  --color-series-other: #8a8580;
+}
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --color-bg: #0f1014;
+    --color-surface: #15161b;
+    --color-ink: #f5f5f4;
+    --color-body: #d6d3d1;
+    --color-muted: #a8a29e;
+    --color-line: rgb(255 255 255 / 0.1);
+    --color-hover: rgb(255 255 255 / 0.07);
+    --color-accent: #c9a76e;
+    --color-accent-ink: #d4b88e;
+    --color-string: #8aaa9c;
+
+    --color-axis: rgb(255 255 255 / 0.28);
+    --color-series-1: #338ced;
+    --color-series-2: #e76624;
+    --color-series-3: #00a888;
+    --color-series-4: #d28e05;
+    --color-series-5: #e24d8b;
+    --color-series-6: #0aac23;
+    --color-series-7: #9887ef;
+  }
+
+  /* Code that is wider than its box scrolls sideways. */
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-axis) transparent;
+  }
+
+  ::selection {
+    background: rgb(184 148 78 / 0.3);
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* An underlined text link. */
+@utility link {
+  color: var(--color-ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* A row of mutually exclusive buttons; the chosen one has aria-pressed. */
+  .segmented {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: var(--color-surface);
+
+    & button {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      color: var(--color-muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    & button[aria-pressed='true'] {
+      background: var(--color-ink);
+      color: var(--color-bg);
+    }
+  }
+
+  .pill {
+    min-height: 40px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-body);
+    font-size: 14px;
+    white-space: nowrap;
+
+    &[aria-pressed='true'] {
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+      color: var(--color-bg);
+    }
+  }
+
+  /* An extension's README, rendered from its author's markdown. */
+  .readme {
+    overflow-wrap: break-word;
+
+    & > :first-child {
+      margin-top: 0;
+    }
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
+
+    & h1,
+    & h2,
+    & h3,
+    & h4,
+    & h5,
+    & h6 {
+      color: var(--color-ink);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    & h1 {
+      margin: 0 0 16px;
+      font-size: 26px;
+      letter-spacing: -0.01em;
+    }
+
+    & h2 {
+      margin: 36px 0 12px;
+      font-size: 20px;
+    }
+
+    & h3,
+    & h4,
+    & h5,
+    & h6 {
+      margin: 24px 0 8px;
+      font-size: 16px;
+    }
+
+    & p,
+    & ul,
+    & ol,
+    & pre,
+    & table,
+    & blockquote {
+      margin: 0 0 16px;
+    }
+
+    & ul,
+    & ol {
+      padding-left: 22px;
+    }
+
+    & ul {
+      list-style: disc;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & li > ul,
+    & li > ol {
+      margin: 4px 0;
+    }
+
+    & a {
+      @apply link;
+    }
+
+    & strong {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    & img {
+      display: inline-block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    & code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--color-hover);
+      color: var(--color-ink);
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
+
+    & pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      border: 1px solid var(--color-line);
+      border-radius: 8px;
+      background: var(--color-bg);
+      line-height: 1.6;
+    }
+
+    & pre code {
+      padding: 0;
+      background: none;
+      font-size: 13.5px;
+    }
+
+    & blockquote {
+      padding-left: 16px;
+      border-left: 2px solid var(--color-line);
+      color: var(--color-muted);
+    }
+
+    & hr {
+      margin: 28px 0;
+      border-color: var(--color-line);
+    }
+
+    & table {
+      display: block;
+      overflow-x: auto;
+      font-size: 15px;
+    }
+
+    & th,
+    & td {
+      padding: 9px 16px 9px 0;
+      border-bottom: 1px solid var(--color-line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    & th {
+      color: var(--color-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+  }
+}

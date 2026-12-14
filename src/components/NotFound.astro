@@ -1,0 +1,12 @@
+---
+interface Props {
+	heading?: string
+}
+
+const { heading = 'Page not found' } = Astro.props
+---
+
+<main class="mx-auto w-full max-w-[1160px] px-6 py-24 text-center">
+	<h1 class="text-[40px]/[1.1] font-semibold tracking-[-0.02em] text-ink">{heading}</h1>
+	<p class="mt-4"><slot><a class="link" href="/">Back to the home page</a></slot></p>
+</main>
