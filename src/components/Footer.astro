@@ -1,0 +1,27 @@
+---
+import { DISCORD_URL, DOCS_URL, GITHUB_URL } from '../lib/constants'
+
+const links = [
+	{ label: 'Docs', href: DOCS_URL },
+	{ label: 'Extensions', href: '/extensions' },
+	{ label: 'Open data', href: '/open-data' },
+	{ label: 'GitHub', href: GITHUB_URL },
+	{ label: 'Discord', href: DISCORD_URL },
+]
+---
+
+<footer class="mt-auto border-t border-line">
+	<div class="mx-auto flex max-w-[1160px] flex-wrap gap-x-6 gap-y-2 p-6 text-sm">
+		{
+			links.map((link) => (
+				<a
+					href={link.href}
+					aria-current={Astro.url.pathname === link.href ? 'page' : undefined}
+					class="text-muted transition-colors duration-200 hover:text-ink aria-[current=page]:text-ink"
+				>
+					{link.label}
+				</a>
+			))
+		}
+	</div>
+</footer>

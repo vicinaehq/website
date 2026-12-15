@@ -1,37 +1,16 @@
-export const EXTERNAL_LINKS = {
-  github: "https://github.com/vicinaehq/vicinae",
-  discord: "https://discord.com/invite/rP4ecD42p7",
-  docs: "https://docs.vicinae.com",
-  extensions: "https://github.com/vicinaehq/extensions",
-  apiReference: "https://docs.vicinae.com/api-reference",
-  installGuide: "https://docs.vicinae.com/getting-started/installation",
-  sponsor: "https://github.com/sponsors/vicinaehq",
-};
+export const SITE_NAME = 'Vicinae'
+export const SITE_TAGLINE = 'A focused launcher for your desktop'
+export const SITE_DESCRIPTION = 'A focused launcher for your desktop - native, fast, extensible.'
 
-export const SPONSOR_TIERS = [
-  {
-    tier: "Gold",
-    sponsors: [
-      {
-        name: "Depot",
-        href: "https://depot.dev/?utm_source=vicinae&utm_medium=readme",
-        logo: "/images/depot.svg",
-      },
-    ],
-  },
-  {
-    tier: "Silver",
-    sponsors: [
-      {
-        name: "CodeRabbit",
-        href: "https://coderabbit.link/vicinaehq",
-        logo: "/images/coderabbit.svg",
-      },
-    ],
-  },
-];
+export const GITHUB_REPO = 'vicinaehq/vicinae'
+export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`
+export const CONTRIBUTORS_URL = `${GITHUB_URL}/graphs/contributors`
+export const RELEASES_URL = `${GITHUB_URL}/releases/latest`
+export const SPONSOR_URL = 'https://github.com/sponsors/vicinaehq'
+export const DISCORD_URL = 'https://discord.com/invite/rP4ecD42p7'
+export const DOCS_URL = 'https://docs.vicinae.com'
+export const API_URL = 'https://api.vicinae.com'
 
-export const NAV_LINKS = [
-  { label: "Extensions", href: "/extensions" },
-  { label: "Docs", href: EXTERNAL_LINKS.docs, external: true },
-];
+export const INSTALL_COMMAND = 'curl -fsSL https://vicinae.com/install | bash'
+
+export const THEME_STORAGE_KEY = 'vicinae-theme'

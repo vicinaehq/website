@@ -1,0 +1,127 @@
+---
+import { formatCount, formatDate } from '../lib/format'
+import { installUrl, platformNames, type StoreExtension } from '../lib/store'
+
+interface Props {
+	ext: StoreExtension
+	/** The README as HTML, already sanitized; empty when there is none. */
+	readme: string
+}
+
+const { ext, readme } = Astro.props
+
+const icon = ext.icons.light ?? ext.icons.dark
+const darkIcon = ext.icons.dark ?? ext.icons.light
+const categories = ext.categories.map((category) => category.name)
+const platforms = platformNames(ext)
+
+const facts = [
+	{ label: 'Downloads', value: formatCount(ext.downloadCount) },
+	{ label: 'Updated', value: formatDate(ext.updatedAt) },
+	{ label: 'Published', value: formatDate(ext.createdAt) },
+	{ label: platforms.length === 1 ? 'Platform' : 'Platforms', value: platforms.join(', ') },
+	{ label: categories.length === 1 ? 'Category' : 'Categories', value: categories.join(', ') },
+].filter((fact) => fact.value)
+
+const iconClass = 'size-[72px] rounded-2xl object-cover'
+const h2 = 'text-lg font-semibold text-ink'
+---
+
+<main class="mx-auto w-full max-w-[1160px] px-6 pt-7 pb-[88px]">
+	<nav aria-label="Breadcrumb" class="flex flex-wrap gap-x-2 text-sm text-muted">
+		<a href="/extensions" class="transition-colors duration-200 hover:text-ink">Extensions</a>
+		<span aria-hidden="true">/</span>
+		<span aria-current="page">{ext.title}</span>
+	</nav>
+
+	<div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-5">
+		{
+			icon &&
+				(icon === darkIcon ? (
+					<img src={icon} alt="" width="72" height="72" class={iconClass} />
+				) : (
+					<>
+						<img src={icon} alt="" width="72" height="72" class:list={[iconClass, 'dark:hidden']} />
+						<img
+							src={darkIcon}
+							alt=""
+							width="72"
+							height="72"
+							class:list={[iconClass, 'hidden dark:block']}
+						/>
+					</>
+				))
+		}
+		<div class="min-w-0 flex-[1_1_320px]">
+			<h1 class="text-4xl/[1.15] font-semibold tracking-[-0.02em] text-ink">{ext.title}</h1>
+			<p class="mt-1.5 flex items-center gap-2 text-[15px]">
+				<img
+					src={`${ext.author.avatarUrl}?s=40`}
+					alt=""
+					width="20"
+					height="20"
+					class="size-5 rounded-full"
+				/>
+				<a href={ext.author.profileUrl} class="text-muted transition-colors duration-200 hover:text-ink">
+					{ext.author.name || ext.author.handle}
+				</a>
+			</p>
+		</div>
+		<a
+			href={installUrl(ext)}
+			class="flex min-h-12 items-center rounded-[10px] bg-ink px-[22px] font-medium text-bg"
+		>
+			Install in Vicinae
+		</a>
+	</div>
+	<p class="mt-5 max-w-[720px] text-lg/[1.5]">{ext.description}</p>
+
+	<div class="mt-10 flex flex-wrap items-start gap-x-14 gap-y-10">
+		<div class="min-w-0 flex-[999_1_560px]">
+			{
+				ext.commands.length > 0 && (
+					<>
+						<h2 class={h2}>Commands</h2>
+						<ul class="mt-3 mb-12 border-b border-line">
+							{ext.commands.map((command) => (
+								<li class="border-t border-line py-3">
+									<span class="block font-medium text-ink">{command.title}</span>
+									{command.description && (
+										<span class="block text-[15px] text-muted">{command.description}</span>
+									)}
+								</li>
+							))}
+						</ul>
+					</>
+				)
+			}
+
+			<h2 class={h2}>README</h2>
+			{
+				readme ? (
+					<div class="readme mt-3 rounded-[10px] border border-line bg-surface p-7" set:html={readme} />
+				) : (
+					<p class="mt-3 text-muted">This extension has no README.</p>
+				)
+			}
+		</div>
+
+		<aside class="min-w-0 flex-[1_1_260px]">
+			<h2 class="sr-only">Details</h2>
+			<dl class="border-t border-line text-[15px]">
+				{
+					facts.map((fact) => (
+						<div class="flex justify-between gap-4 border-b border-line py-2.5">
+							<dt class="text-muted">{fact.label}</dt>
+							<dd class="text-right text-ink">{fact.value}</dd>
+						</div>
+					))
+				}
+			</dl>
+			<p class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+				<a class="link" href={ext.sourceUrl}>Source</a>
+				<a class="link" href={ext.downloadUrl}>Download bundle</a>
+			</p>
+		</aside>
+	</div>
+</main>

@@ -1,0 +1,194 @@
+---
+import { DOCS_URL } from '../../lib/constants'
+import { formatCount } from '../../lib/format'
+import { extensionHref, getExtensions, installUrl } from '../../lib/store'
+import Site from '../../layouts/Site.astro'
+
+// Rendered on request so the list follows the store; Cloudflare keeps each
+// response for five minutes. src/scripts/extension-list.ts searches, filters
+// and sorts the rendered list in the browser.
+export const prerender = false
+
+const CATEGORY_ORDER = [
+	'System',
+	'Developer Tools',
+	'Productivity',
+	'Web',
+	'Security',
+	'Applications',
+	'Design Tools',
+	'Media',
+	'Finance',
+	'Fun',
+	'Data',
+	'Other',
+]
+
+const sorts = [
+	{ id: 'popular', label: 'Popular' },
+	{ id: 'newest', label: 'Newest' },
+	{ id: 'name', label: 'Name' },
+]
+
+const extensions = await getExtensions().catch((error) => {
+	console.error('Could not load the extension list:', error)
+	return null
+})
+
+if (extensions) Astro.cache.set({ maxAge: 300, swr: 3600 })
+else Astro.response.status = 502
+
+const list = (extensions ?? []).toSorted((a, b) => b.downloadCount - a.downloadCount)
+
+const counts = new Map<string, number>()
+for (const ext of list) {
+	for (const category of ext.categories) {
+		counts.set(category.name, (counts.get(category.name) ?? 0) + 1)
+	}
+}
+const categories = CATEGORY_ORDER.filter((name) => counts.has(name))
+
+const icon = 'size-10 flex-none rounded-[10px] object-cover'
+---
+
+<Site
+	title="Extensions — Vicinae"
+	description="Browse and install community extensions for Vicinae. Extend your launcher with new capabilities."
+	current="extensions"
+>
+	<main class="mx-auto w-full max-w-[1160px] px-6 pt-14 pb-[88px]">
+		<h1 class="text-[40px]/[1.1] font-semibold tracking-[-0.02em] text-ink">Extensions</h1>
+		<p class="mt-2.5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+			<a class="link" href={`${DOCS_URL}/extensions/introduction`}>Write an extension</a>
+			<a class="link" href={`${DOCS_URL}/install-extensions#raycast-extensions`}>
+				Install Raycast extensions
+			</a>
+		</p>
+
+		{
+			!extensions ? (
+				<p class="my-12 text-center text-muted">The extension list could not be loaded.</p>
+			) : (
+				<>
+					<div class="mt-8 flex flex-wrap items-center gap-3">
+						<label class="flex min-h-11 flex-[1_1_280px] items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3.5 text-muted focus-within:border-ink">
+							<svg
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								aria-hidden="true"
+								class="size-4 flex-none"
+							>
+								<circle cx="11" cy="11" r="7" />
+								<path d="m20 20-3.6-3.6" />
+							</svg>
+							<span class="sr-only">Search extensions</span>
+							<input
+								type="search"
+								placeholder="Search extensions"
+								autocomplete="off"
+								data-extension-search
+								class="h-[42px] min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted"
+							/>
+						</label>
+						<div class="segmented" role="group" aria-label="Sort">
+							{sorts.map((sort) => (
+								<button
+									type="button"
+									data-extension-sort={sort.id}
+									aria-pressed={sort.id === 'popular' ? 'true' : 'false'}
+								>
+									{sort.label}
+								</button>
+							))}
+						</div>
+					</div>
+
+					<div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Category">
+						<button type="button" class="pill" data-extension-category="" aria-pressed="true">
+							All <span class="ml-1 opacity-70">{list.length}</span>
+						</button>
+						{categories.map((name) => (
+							<button type="button" class="pill" data-extension-category={name} aria-pressed="false">
+								{name} <span class="ml-1 opacity-70">{counts.get(name)}</span>
+							</button>
+						))}
+					</div>
+
+					<p class="mt-6 mb-3 text-sm text-muted" aria-live="polite" data-extension-count>
+						{list.length} extensions
+					</p>
+
+					<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-extension-list>
+						{list.map((ext) => {
+							const author = ext.author.name || ext.author.handle
+							const light = ext.icons.light ?? ext.icons.dark
+							const dark = ext.icons.dark ?? ext.icons.light
+							return (
+								<li
+									class="flex min-w-0 gap-3.5 rounded-[10px] border border-line bg-surface p-4"
+									data-title={ext.title}
+									data-downloads={ext.downloadCount}
+									data-created={ext.createdAt}
+									data-categories={ext.categories.map((category) => category.name).join('|')}
+									data-search={[
+										ext.title,
+										ext.description,
+										ext.author.handle,
+										author,
+										...ext.commands.map((command) => command.title),
+									]
+										.join(' ')
+										.toLowerCase()}
+								>
+									{light && light === dark && (
+										<img src={light} alt="" width="40" height="40" loading="lazy" decoding="async" class={icon} />
+									)}
+									{light && light !== dark && (
+										<>
+											<img src={light} alt="" width="40" height="40" loading="lazy" decoding="async" class:list={[icon, 'dark:hidden']} />
+											<img src={dark} alt="" width="40" height="40" loading="lazy" decoding="async" class:list={[icon, 'hidden dark:block']} />
+										</>
+									)}
+									{/* Shown when there is no icon, or by the script when it fails to load. */}
+									<span
+										aria-hidden="true"
+										hidden={Boolean(light)}
+										class="flex size-10 flex-none items-center justify-center rounded-[10px] bg-hover text-sm font-medium text-muted"
+									>
+										{ext.title.charAt(0).toUpperCase()}
+									</span>
+									<div class="flex min-w-0 flex-1 flex-col">
+										<div class="flex items-baseline gap-3">
+											<a
+												href={extensionHref(ext)}
+												class="min-w-0 truncate font-semibold text-ink decoration-accent decoration-[1.5px] underline-offset-[3px] hover:underline"
+											>
+												{ext.title}
+											</a>
+											<a href={installUrl(ext)} class="link ml-auto text-sm" data-astro-prefetch="false">
+												Install
+											</a>
+										</div>
+										<p class="mt-1 line-clamp-2 text-sm/[1.5]">{ext.description}</p>
+										<p class="mt-auto truncate pt-2 text-[13px] text-muted">
+											{author} · {formatCount(ext.downloadCount)} downloads
+										</p>
+									</div>
+								</li>
+							)
+						})}
+					</ul>
+					<p class="my-12 text-center text-muted" data-extension-empty hidden>
+						No extensions found.
+					</p>
+					<script>
+						import '../../scripts/extension-list.ts'
+					</script>
+				</>
+			)
+		}
+	</main>
+</Site>

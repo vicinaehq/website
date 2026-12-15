@@ -1,63 +1,49 @@
-import { NextResponse } from 'next/server'
-import { getLatestReleaseTag, GITHUB_RAW_URL } from '@/lib/github'
+import type { APIRoute } from 'astro'
+import { GITHUB_REPO } from './constants'
 
-// The script content is fetched per-tag (immutable), so it can be cached
-// long; only the tag lookup and the CDN response need to stay fresh.
-const SCRIPT_CACHE_DURATION = 3600;
+// Serves the install script of the latest release, so that
+// `curl -fsSL https://vicinae.com/install | bash` installs a version whose
+// release assets exist. Error statuses make `curl -f` stop before bash runs.
 
-export async function GET() {
+const text = { 'Content-Type': 'text/plain; charset=utf-8' }
+
+// Read from the github.com redirect rather than api.github.com, which allows
+// only 60 unauthenticated requests an hour.
+async function latestReleaseTag(): Promise<string | null> {
+	const res = await fetch(`https://github.com/${GITHUB_REPO}/releases/latest`, {
+		redirect: 'manual',
+	})
+	const match = res.headers.get('location')?.match(/\/releases\/tag\/([^/?#]+)/)
+	return match ? decodeURIComponent(match[1]) : null
+}
+
+export const GET: APIRoute = async ({ cache }) => {
 	try {
-		const tag = await getLatestReleaseTag()
+		const tag = await latestReleaseTag()
+		const res = tag
+			? await fetch(
+					`https://raw.githubusercontent.com/${GITHUB_REPO}/refs/tags/${tag}/scripts/install.sh`,
+					{ headers: { 'User-Agent': 'Vicinae-Proxy/1.0' } },
+				)
+			: null
 
-		if (!tag) {
-			console.error('Failed to resolve latest release tag')
-			return new NextResponse('Install script not found', {
-				status: 404,
-				headers: {
-					'Content-Type': 'text/plain',
-				},
-			})
+		if (!res?.ok) {
+			console.error(`Install script not found (tag ${tag}, status ${res?.status})`)
+			return new Response('Install script not found\n', { status: 404, headers: text })
 		}
 
-		const res = await fetch(
-			`${GITHUB_RAW_URL}/refs/tags/${tag}/scripts/install.sh`,
-			{
-				headers: {
-					'User-Agent': 'Vicinae-Proxy/1.0',
-				},
-				next: { revalidate: SCRIPT_CACHE_DURATION },
-			},
-		)
-
-		if (!res.ok) {
-			console.error(
-				`Failed to fetch install script at ${tag}: ${res.status} ${res.statusText}`,
-			)
-			return new NextResponse('Install script not found', {
-				status: 404,
-				headers: {
-					'Content-Type': 'text/plain',
-				},
-			})
-		}
-
-		const text = await res.text()
-
-		return new NextResponse(text, {
+		// A new release is picked up within a minute.
+		cache.set({ maxAge: 60 })
+		return new Response(await res.text(), {
 			headers: {
-				'Content-Type': 'text/plain',
-				'Cache-Control': 'public, max-age=60, s-maxage=60',
+				...text,
+				'Cache-Control': 'public, max-age=60',
 				'X-Content-Type-Options': 'nosniff',
 				'X-Frame-Options': 'DENY',
 			},
 		})
 	} catch (error) {
 		console.error('Error fetching install script:', error)
-		return new NextResponse('Internal server error', {
-			status: 500,
-			headers: {
-				'Content-Type': 'text/plain',
-			},
-		})
+		return new Response('Internal server error\n', { status: 500, headers: text })
 	}
 }

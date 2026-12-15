@@ -1,0 +1,451 @@
+---
+import Frame from '../components/Frame.astro'
+import {
+	CONTRIBUTORS_URL,
+	DISCORD_URL,
+	DOCS_URL,
+	GITHUB_URL,
+	INSTALL_COMMAND,
+	RELEASES_URL,
+	SPONSOR_URL,
+} from '../lib/constants'
+import Site from '../layouts/Site.astro'
+
+const download = `${RELEASES_URL}/download`
+
+const platforms = [
+	{
+		id: 'linux',
+		label: 'Linux',
+		image: { src: '/images/hero-linux.webp', width: 1249, height: 784 },
+	},
+	{
+		id: 'macos',
+		label: 'macOS',
+		image: { src: '/images/hero-macos.webp', width: 1604, height: 1044 },
+	},
+	{
+		id: 'windows',
+		label: 'Windows',
+		image: { src: '/images/hero-windows.webp', width: 1284, height: 837 },
+	},
+]
+
+const largeFeatures = [
+	{
+		title: 'Clipboard history',
+		href: `${DOCS_URL}/clipboard`,
+		text: 'Search what you copied: text, images, links, files.',
+		frame: 'clipboard',
+		alt: 'Clipboard history searched for “docs”, with an image selected and its details',
+	},
+	{
+		title: 'File search',
+		href: `${DOCS_URL}/file-search`,
+		text: 'Find files by name, with a preview.',
+		frame: 'file-search',
+		alt: 'File search results for “forest” with an image preview',
+	},
+]
+
+const features = [
+	{
+		title: 'Calculator',
+		href: `${DOCS_URL}/calculator`,
+		text: 'Math, unit and currency conversions in the search bar.',
+		frame: 'calculator',
+		alt: 'Calculator converting 1 btc + 3.5 eth + 50k yen to US dollars',
+	},
+	{
+		title: 'Window switcher',
+		href: `${DOCS_URL}/window`,
+		text: 'Switch to any open window.',
+		frame: 'window-switcher',
+		alt: 'List of open windows with their workspaces',
+	},
+	{
+		title: 'Emoji picker',
+		href: `${DOCS_URL}/emoji`,
+		text: 'Search emojis and symbols.',
+		frame: 'emoji',
+		alt: 'Emoji search results for “japan”',
+	},
+	{
+		title: 'AI',
+		href: `${DOCS_URL}/ai`,
+		text: 'Chat with local or cloud models.',
+		frame: 'ai',
+		alt: 'An AI conversation that ran a command to answer a weather question',
+	},
+	{
+		title: 'Themes',
+		href: `${DOCS_URL}/theming/getting-started`,
+		text: 'Pick a theme, or write your own.',
+		frame: 'themes',
+		alt: 'Theme list with colour swatches',
+	},
+	{
+		title: 'Fonts',
+		text: 'Browse installed fonts.',
+		frame: 'fonts',
+		alt: 'Grid of installed fonts',
+	},
+]
+
+const alsoBuiltIn = [
+	{ label: 'dictation', href: `${DOCS_URL}/dictation` },
+	{ label: 'browser tabs', href: `${DOCS_URL}/browser-extension` },
+	{ label: 'browser bookmarks' },
+	{ label: 'shortcuts', href: `${DOCS_URL}/shortcuts` },
+	{ label: 'snippets', href: `${DOCS_URL}/snippets` },
+	{ label: 'script commands', href: `${DOCS_URL}/scripts/getting-started` },
+	{ label: 'dmenu mode', href: `${DOCS_URL}/dmenu` },
+	{ label: 'power management' },
+]
+
+const extensionFrames = [
+	{
+		frame: 'pokedex',
+		caption: 'Pokédex, a Raycast extension',
+		alt: 'Pokémon extension showing a grid of the first generation',
+	},
+	{ frame: 'svg-logos', caption: 'SVG Logos', alt: 'SVG Logos extension showing a grid of logos' },
+	{
+		frame: 'extension-store',
+		caption: 'Extension store',
+		alt: 'The extension store listing extensions with download counts',
+	},
+]
+
+// The source of the extension shown beside it (frames/list-basic.webp).
+// k: keyword, s: string.
+const k = (text: string) => `<span class="text-accent-ink">${text}</span>`
+const s = (text: string) => `<span class="text-string">&quot;${text}&quot;</span>`
+const exampleCode = `${k('import')} { Action, ActionPanel, List } ${k('from')} ${s('@vicinae/api')};
+${k('import')} { fruits } ${k('from')} ${s('./data')};
+
+${k('export default function')} ListBasic() {
+  ${k('return')} (
+    &lt;List searchBarPlaceholder=${s('Search fruits...')}&gt;
+      {fruits.map((fruit) =&gt; (
+        &lt;List.Item
+          key={fruit.name}
+          title={fruit.name}
+          icon={fruit.emoji}
+          keywords={fruit.keywords}
+          actions={
+            &lt;ActionPanel&gt;
+              &lt;Action.CopyToClipboard
+                title=${s('Copy Emoji')}
+                content={fruit.emoji}
+              /&gt;
+            &lt;/ActionPanel&gt;
+          }
+        /&gt;
+      ))}
+    &lt;/List&gt;
+  );
+}`
+
+const section = 'mx-auto max-w-[1160px] px-6 pt-[72px] pb-20'
+const h2 = 'text-[28px]/[1.2] font-semibold tracking-[-0.015em] text-ink'
+const smallH2 = 'text-lg font-semibold text-ink'
+const links = 'flex flex-wrap gap-x-6 gap-y-2 text-[15px]'
+const primaryButton =
+	'flex min-h-[52px] items-center justify-center rounded-[10px] bg-ink font-medium text-bg'
+---
+
+<Site>
+	<main>
+		<section class="mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-[72px] pb-[88px] text-center">
+			<h1 class="text-[64px]/[1.05] font-semibold tracking-[-0.03em] text-ink">Vicinae</h1>
+			<p class="mt-3.5 text-xl text-muted">A focused launcher for your desktop.</p>
+
+			<div class="segmented mt-9 rounded-xl p-1" role="group" aria-label="Operating system">
+				{
+					platforms.map((platform) => (
+						<button
+							type="button"
+							data-platform={platform.id}
+							aria-pressed={platform.id === 'linux' ? 'true' : 'false'}
+							class="min-h-11 rounded-lg px-4 text-base"
+						>
+							{platform.label}
+						</button>
+					))
+				}
+			</div>
+
+			<div class="mt-4 min-h-24 w-full max-w-[480px]">
+				<div data-platform-panel="linux">
+					<button
+						type="button"
+						data-copy={INSTALL_COMMAND}
+						aria-label="Copy install command"
+						class="flex min-h-[52px] w-full items-center gap-3 rounded-[10px] border border-line bg-surface px-4 text-left font-mono text-sm text-ink"
+					>
+						<span class="text-accent-ink">$</span>
+						<span class="flex-1 truncate">{INSTALL_COMMAND}</span>
+						<span data-copy-label class="font-sans text-[13px] text-muted">Copy</span>
+					</button>
+					<p class="mt-3 text-sm">
+						<a class="link" href={`${DOCS_URL}/install/linux#package-repositories`}>
+							Other installation methods
+						</a>
+					</p>
+				</div>
+				<div data-platform-panel="macos" hidden>
+					<a href={`${download}/Vicinae.dmg`} class={primaryButton}>Download for macOS (.dmg)</a>
+					<p class="mt-3 text-sm text-muted">
+						Apple Silicon, macOS Sonoma 14.4 or newer.{' '}
+						<a class="link" href={RELEASES_URL}>All releases</a>
+					</p>
+				</div>
+				<div data-platform-panel="windows" hidden>
+					<a href={`${download}/vicinae-x64-setup.exe`} class={primaryButton}>
+						Download for Windows (.exe)
+					</a>
+					<p class="mt-3 text-sm">
+						<a class="link" href={`${download}/vicinae-x64-portable.zip`}>Portable .zip</a>
+					</p>
+				</div>
+			</div>
+
+			{
+				platforms.map((platform) => (
+					<img
+						data-platform-panel={platform.id}
+						hidden={platform.id !== 'linux'}
+						src={platform.image.src}
+						width={platform.image.width}
+						height={platform.image.height}
+						alt={`The Vicinae launcher on ${platform.label}`}
+						fetchpriority={platform.id === 'linux' ? 'high' : undefined}
+						loading={platform.id === 'linux' ? undefined : 'lazy'}
+						class="mt-10 aspect-[1249/784] w-full max-w-[920px] rounded-[14px] border border-line object-cover"
+					/>
+				))
+			}
+
+			{/* Inline so the visitor's platform is chosen before the first paint. */}
+			<script is:inline>
+				{
+					const show = (id) => {
+						for (const button of document.querySelectorAll('[data-platform]')) {
+							button.setAttribute('aria-pressed', String(button.dataset.platform === id))
+						}
+						for (const panel of document.querySelectorAll('[data-platform-panel]')) {
+							panel.hidden = panel.dataset.platformPanel !== id
+						}
+					}
+
+					for (const button of document.querySelectorAll('[data-platform]')) {
+						button.addEventListener('click', () => show(button.dataset.platform))
+					}
+
+					const agent = navigator.userAgent
+					if (/Mac/i.test(agent)) show('macos')
+					else if (/Win/i.test(agent)) show('windows')
+
+					for (const button of document.querySelectorAll('[data-copy]')) {
+						const label = button.querySelector('[data-copy-label]')
+						button.addEventListener('click', () => {
+							navigator.clipboard?.writeText(button.dataset.copy).catch(() => {})
+							label.textContent = 'Copied'
+							setTimeout(() => {
+								label.textContent = 'Copy'
+							}, 1200)
+						})
+					}
+				}
+			</script>
+		</section>
+
+		<section class="border-t border-line">
+			<div class={section}>
+				<h2 class={h2}>Built in</h2>
+				<div class="mt-8 grid grid-cols-1 gap-x-7 gap-y-11 md:grid-cols-2">
+					{
+						largeFeatures.map((feature) => (
+							<figure>
+								<Frame name={feature.frame} alt={feature.alt} />
+								<figcaption class="mt-3.5 text-[15px]">
+									<a class="link text-base font-semibold" href={feature.href}>
+										{feature.title}
+									</a>
+									<br />
+									{feature.text}
+								</figcaption>
+							</figure>
+						))
+					}
+				</div>
+				<div class="mt-11 grid grid-cols-1 gap-x-7 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
+					{
+						features.map((feature) => (
+							<figure>
+								<Frame name={feature.frame} alt={feature.alt} />
+								<figcaption class="mt-3.5 text-[15px]">
+									{feature.href ? (
+										<a class="link text-base font-semibold" href={feature.href}>
+											{feature.title}
+										</a>
+									) : (
+										<span class="text-base font-semibold text-ink">{feature.title}</span>
+									)}
+									<br />
+									{feature.text}
+								</figcaption>
+							</figure>
+						))
+					}
+				</div>
+				<p class="mt-11 text-[15px]">
+					Also built in:{' '}
+					{
+						alsoBuiltIn.map((item, index) => (
+							<>
+								{item.href ? (
+									<a class="link" href={item.href}>
+										{item.label}
+									</a>
+								) : (
+									item.label
+								)}
+								{index < alsoBuiltIn.length - 2 ? ', ' : index === alsoBuiltIn.length - 2 ? ' and ' : '.'}
+							</>
+						))
+					}
+				</p>
+			</div>
+		</section>
+
+		<section class="border-t border-line">
+			<div class={section}>
+				<h2 class={h2}>Extensions</h2>
+				<p class="mt-2 max-w-[620px]">
+					Extensions are written in TypeScript and React, and rendered natively.
+				</p>
+				<p class:list={['mt-3', links]}>
+					<a class="link" href={`${DOCS_URL}/extensions/introduction`}>Extension docs</a>
+					<a class="link" href="/extensions">Browse extensions</a>
+				</p>
+				<div class="mt-9 grid grid-cols-1 items-start gap-7 md:grid-cols-2">
+					<div class="min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface">
+						<div class="border-b border-line px-4 py-2.5 text-[13px] font-medium text-ink">
+							list-basic.tsx
+						</div>
+						<pre
+							class="overflow-x-auto p-4 font-mono text-[13px]/[1.65] text-ink"
+							set:html={exampleCode}
+						/>
+					</div>
+					<Frame
+						name="list-basic"
+						alt="The extension above running in Vicinae: a searchable list of fruits"
+					/>
+				</div>
+				<div class="mt-9 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+					{
+						extensionFrames.map((item) => (
+							<figure>
+								<Frame name={item.frame} alt={item.alt} />
+								<figcaption class="mt-2.5 text-sm text-muted">{item.caption}</figcaption>
+							</figure>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+		<section class="border-t border-line">
+			<div class={section}>
+				<h2 class={h2}>Raycast compatibility</h2>
+				<p class="mt-2 max-w-[620px]">Vicinae runs Raycast extensions and script commands.</p>
+				<div class="mt-9 grid grid-cols-1 items-start gap-x-7 gap-y-9 md:grid-cols-2">
+					<div>
+						<h3 class="font-semibold text-ink">Extensions</h3>
+						<p class="mt-1.5 max-w-[460px]">Install them from the Raycast store, inside Vicinae.</p>
+						<p class:list={['mt-2.5', links]}>
+							<a class="link" href={`${DOCS_URL}/install-extensions#raycast-extensions`}>
+								Install Raycast extensions
+							</a>
+							<a class="link" href={`${DOCS_URL}/extensions/raycast`}>Compatibility</a>
+						</p>
+						<h3 class="mt-8 font-semibold text-ink">Script commands</h3>
+						<p class="mt-1.5 max-w-[460px]">
+							Existing scripts run as they are.{' '}
+							<code class="font-mono text-sm text-ink">@raycast</code> directives are supported.
+						</p>
+						<p class="mt-2.5 text-[15px]">
+							<a class="link" href={`${DOCS_URL}/scripts/raycast-compatibility`}>Differences</a>
+						</p>
+					</div>
+					<figure>
+						<Frame
+							name="raycast-store"
+							alt="The Raycast store inside Vicinae, listing Linear, Spotify Player, Google Translate and others"
+						/>
+						<figcaption class="mt-2.5 text-sm text-muted">Raycast store</figcaption>
+					</figure>
+				</div>
+			</div>
+		</section>
+
+		<section class="border-t border-line">
+			<div class="mx-auto grid max-w-[1160px] grid-cols-1 items-start gap-7 px-6 py-14 md:grid-cols-2">
+				<div>
+					<h2 class={smallH2}>Open source</h2>
+					<p class="mt-2 max-w-[420px]">
+						{/* src/scripts/site.ts fills in the number of contributors. */}
+						Free and open source. Built by Aurelle and{' '}
+						<a class="link" href={CONTRIBUTORS_URL} data-contributors>contributors</a>.
+					</p>
+					<p class:list={['mt-3', links]}>
+						<a class="link" href={GITHUB_URL}>GitHub</a>
+						<a class="link" href={DISCORD_URL}>Discord</a>
+					</p>
+				</div>
+				<div>
+					<h2 class={smallH2}>Sponsors</h2>
+					{/* The logo files are light-on-dark, so they are inverted on the light theme. */}
+					<div class="mt-[18px] flex flex-wrap items-center gap-x-9 gap-y-5">
+						<a
+							href="https://depot.dev/?utm_source=vicinae&utm_medium=readme"
+							target="_blank"
+							rel="noreferrer noopener sponsored"
+							class="flex"
+						>
+							<img
+								src="/brands/depot.svg"
+								alt="Depot"
+								width="514"
+								height="112"
+								loading="lazy"
+								class="h-[30px] w-auto invert dark:invert-0"
+							/>
+						</a>
+						<a
+							href="https://coderabbit.link/vicinaehq"
+							target="_blank"
+							rel="noreferrer noopener sponsored"
+							class="flex"
+						>
+							<img
+								src="/brands/coderabbit.svg"
+								alt="CodeRabbit"
+								width="2152"
+								height="313"
+								loading="lazy"
+								class="h-[22px] w-auto invert dark:invert-0"
+							/>
+						</a>
+					</div>
+					<p class="mt-[18px] text-[15px]">
+						<a class="link" href={SPONSOR_URL}>Become a sponsor</a>
+					</p>
+				</div>
+			</div>
+		</section>
+	</main>
+</Site>

@@ -1,0 +1,22 @@
+---
+// A capture of the launcher window, taken with its own "capture frame"
+// command. The files are transparent outside the window's rounded corners, so
+// the shadow follows its outline.
+interface Props {
+	/** File name in public/images/frames, without the extension. */
+	name: string
+	alt: string
+}
+
+const { name, alt } = Astro.props
+---
+
+<img
+	src={`/images/frames/${name}.webp`}
+	alt={alt}
+	width="1156"
+	height="720"
+	loading="lazy"
+	decoding="async"
+	class="block h-auto w-full drop-shadow-[0_6px_16px_rgb(28_25_23/0.22)] dark:drop-shadow-none"
+/>
